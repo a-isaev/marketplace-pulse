@@ -82,8 +82,10 @@ def advise(analysis: Analysis, use_llm: bool) -> Advice:
                 store=False,
             )
         if response.usage:
-            usage.update(input_tokens=response.usage.input_tokens,
-                         output_tokens=response.usage.output_tokens)
+            for field in ("input_tokens", "output_tokens"):
+                count = getattr(response.usage, field, None)
+                if type(count) is int and count >= 0:
+                    usage[field] = count
         if response.status != "completed" or response.output_parsed is None:
             return fallback("OpenAI не вернул полный ответ")
         items = Recommendations.model_validate(response.output_parsed).items
@@ -92,7 +94,7 @@ def advise(analysis: Analysis, use_llm: bool) -> Advice:
         return fallback("истекло время ожидания OpenAI")
     except APIError:
         return fallback("ошибка API OpenAI")
-    except ValueError:
+    except (ValueError, TypeError, AttributeError, KeyError):
         return fallback("ответ OpenAI не прошёл проверку")
     except OSError:
         return fallback("не удалось загрузить инструкции OpenAI")

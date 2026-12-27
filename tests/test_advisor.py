@@ -92,3 +92,18 @@ def test_no_call(analysis, parse, monkeypatch):
     analysis.signals.clear()
     assert advise(analysis, True).items == []
     parse.assert_not_called()
+
+
+@pytest.mark.parametrize("body", [
+    {}, {"status": "completed", "output": None},
+    {"status": "completed", "output": [], "usage": {}},
+])
+def test_broken_http_envelope(analysis, monkeypatch, body):
+    monkeypatch.setenv("OPENAI_API_KEY", "dummy")
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, json=body))
+    client = openai.OpenAI(http_client=httpx.Client(transport=transport))
+    with patch("openai.OpenAI", return_value=client):
+        result = advise(analysis, True)
+    assert result.source == "fallback"
+    assert result.usage == {}
+    assert result.items[0].action == "check_stock"

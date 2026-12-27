@@ -92,3 +92,11 @@ def test_invalid_input_never_sends(tmp_path, monkeypatch):
     Path("bad.csv").write_text("wrong\n1\n")
     assert main.main(["--csv", "bad.csv", "--send"]) == 1
     assert not Path("output").exists()
+
+
+@pytest.mark.parametrize("flag", ["--s", "--l"])
+def test_require_explicit_flags(monkeypatch, flag):
+    monkeypatch.setattr(main, "run", Mock(side_effect=AssertionError))
+    with pytest.raises(SystemExit) as exc:
+        main.main([flag])
+    assert exc.value.code == 2

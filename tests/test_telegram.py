@@ -59,3 +59,11 @@ def test_missing_chat_id(api, monkeypatch):
     monkeypatch.delenv("TELEGRAM_CHAT_ID")
     assert send_report("Тест") == "error"
     api.assert_not_called()
+
+
+@pytest.mark.parametrize("message_id", [None, True, 0, "42"])
+def test_unconfirmed_message(api, message_id):
+    body = {"ok": True, "result": {"message_id": message_id}}
+    api.return_value = io.BytesIO(json.dumps(body).encode())
+    assert send_report("Тест") == "unknown"
+    api.assert_called_once()

@@ -39,7 +39,8 @@ def _send(token: str, chat_id: str, text: str) -> str:
         if data.get("ok") is False:
             return "error"
         result = data.get("result")
-        if data.get("ok") is True and isinstance(result, dict) and "message_id" in result:
+        message_id = result.get("message_id") if isinstance(result, dict) else None
+        if data.get("ok") is True and type(message_id) is int and message_id > 0:
             return "sent"
     return "unknown"
 

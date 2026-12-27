@@ -66,7 +66,7 @@ def run(csv_path: Path, output: Path, use_llm: bool, send: bool) -> int:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Marketplace Pulse • утренняя сводка")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Marketplace Pulse • утренняя сводка")
     parser.add_argument("--csv", type=Path, default=Path("data/sample.csv"), help="Исходный CSV")
     parser.add_argument("--llm", action="store_true", help="Запросить рекомендации OpenAI")
     parser.add_argument("--send", action="store_true", help="Отправить сводку в Telegram")
