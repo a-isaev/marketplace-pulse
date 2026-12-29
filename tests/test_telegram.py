@@ -67,3 +67,14 @@ def test_unconfirmed_message(api, message_id):
     api.return_value = io.BytesIO(json.dumps(body).encode())
     assert send_report("Тест") == "unknown"
     api.assert_called_once()
+
+
+def test_network_diagnostic_hides_token(api, capsys):
+    from urllib.error import URLError
+
+    api.side_effect = URLError(ConnectionResetError("https://api.telegram.org/botdummy/sendMessage"))
+    assert send_report("Тест") == "unknown"
+    err = capsys.readouterr().err
+    assert "ConnectionResetError" in err
+    assert "dummy" not in err
+    api.assert_called_once()

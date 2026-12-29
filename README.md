@@ -13,42 +13,67 @@
 
 ## Запуск без ключей
 
-Python 3.12, команды для macOS и Linux. Выполняйте из корня проекта после клонирования.
+Установите [Git](https://git-scm.com/downloads) и [Python 3.12](https://www.python.org/downloads/release/python-31210/) с модулем `venv`. В Windows при установке Python отметьте **Add python.exe to PATH**. В Linux используйте менеджер пакетов дистрибутива. Модуль `venv` может поставляться отдельно в пакете `python3.12-venv`.
+
+Откройте новый терминал. Проверьте Git командой `git --version` и Python командой `py -3.12 --version` в PowerShell или `python3.12 --version` в macOS/Linux. Ожидается Python 3.12.x.
+
+Скачайте проект в любой из двух оболочек.
 
 ```bash
 git clone https://github.com/a-isaev/marketplace-pulse.git
 cd marketplace-pulse
+```
+
+Если проект уже скачан, откройте терминал в его корне и выберите блок для своей системы.
+
+### Windows PowerShell
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+$env:PYTHONUTF8 = "1"
+python -m pip install -r requirements.txt
+python -m src.main
+python -m pytest -q
+```
+
+Если команда `py` недоступна, используйте `python -m venv .venv` после проверки версии через `python --version`. Если PowerShell запрещает запуск `Activate.ps1`, пропустите активацию и замените `python` в последующих командах на `.\.venv\Scripts\python.exe`. Менять политику выполнения скриптов не нужно.
+
+### macOS и Linux (Bash или Zsh)
+
+```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m src.main
+python -m pytest -q
 ```
 
 По умолчанию запускается локальный предпросмотр. В выборке из 12 SKU ожидаются 2 критических товара, 4 с предупреждениями и 6 без отклонений. Для своего синтетического файла используйте `--csv путь/к/файлу.csv`. Формат UTF-8, даты YYYY-MM-DD, суммы в рублях, столбец `product_name` необязателен.
 
-В `output/<время UTC>/` сохраняются текст сводки `report.txt` и `result.json` с аналитикой, рекомендациями, временем и статусом отправки. При неопределённом результате доставки сначала проверьте чат. Автоматического повтора нет.
+В `output/<время UTC>/` сохраняются текст сводки `report.txt` и `result.json` с аналитикой, рекомендациями, временем и статусом отправки. В PowerShell откройте папку командой `explorer output`. При неопределённом результате доставки сначала проверьте чат. Автоматического повтора нет.
 
 ## Подключение внешних API
 
-Создайте локальный файл командой `cp .env.example .env`, если его ещё нет. Заполните только нужные переменные. Храните ключи в секрете, исключите их из скринкаста.
+Если файла `.env` ещё нет, выполните `Copy-Item .env.example .env` в PowerShell или `cp .env.example .env` в Bash/Zsh. В PowerShell откройте файл командой `notepad .env`. Заполните только нужные переменные. Храните ключи в секрете, исключите их из скринкаста.
 
 - **OpenAI.** Создайте [API-ключ](https://platform.openai.com/api-keys), укажите `OPENAI_API_KEY` и модель с поддержкой [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) в `OPENAI_MODEL`. Базовая модель — `gpt-4.1-mini`. Вызовы могут быть платными.
-- **Telegram.** В [@BotFather](https://t.me/BotFather) выполните `/newbot`, задайте имя и username. Токен запишите в `TELEGRAM_BOT_TOKEN`. Откройте личный чат с созданным ботом, нажмите «Запустить». В ответе [getUpdates](https://core.telegram.org/bots/api#getupdates) найдите `message.chat.id` своего сообщения и запишите в `TELEGRAM_CHAT_ID`. Для нового тестового бота можно получить ID локально следующей командой. Она выводит только идентификаторы личных чатов.
+- **Telegram.** В [@BotFather](https://t.me/BotFather) выполните `/newbot`, задайте имя и username. Токен запишите в `TELEGRAM_BOT_TOKEN`. Откройте личный чат с созданным ботом, нажмите «Запустить». В ответе [getUpdates](https://core.telegram.org/bots/api#getupdates) найдите `message.chat.id` своего сообщения и запишите в `TELEGRAM_CHAT_ID`. Для нового тестового бота можно получить ID локально следующей командой в PowerShell, Bash или Zsh. Она выводит только идентификаторы личных чатов.
 
 ```bash
-python - <<'PY'
+python -c "
 import json, urllib.request
 from dotenv import dotenv_values
-token = dotenv_values(".env")["TELEGRAM_BOT_TOKEN"]
+token = dotenv_values('.env')['TELEGRAM_BOT_TOKEN']
 try:
-    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getUpdates", timeout=10) as r:
-        for update in json.load(r)["result"]:
-            chat = update.get("message", {}).get("chat", {})
-            if chat.get("type") == "private":
-                print(chat["id"])
+    with urllib.request.urlopen(f'https://api.telegram.org/bot{token}/getUpdates', timeout=10) as r:
+        for update in json.load(r)['result']:
+            chat = update.get('message', {}).get('chat', {})
+            if chat.get('type') == 'private':
+                print(chat['id'])
 except Exception:
-    print("Проверьте токен и подключение к Telegram.")
-PY
+    print('Проверьте токен и подключение к Telegram.')
+"
 ```
 
 | Команда | Действие |
